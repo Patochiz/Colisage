@@ -47,6 +47,21 @@ function colisageLotsJson($success, $data = null, $error = '')
 	exit;
 }
 
+/**
+ * Indique si le stock peut devenir négatif lors d'un mouvement.
+ * Compatible Dolibarr < 22 (STOCK_ALLOW_NEGATIVE_TRANSFER, interdit par défaut)
+ * et >= 22 (STOCK_DISALLOW_NEGATIVE_TRANSFER, autorisé par défaut).
+ *
+ * @return int 1 si le stock négatif est autorisé, 0 sinon
+ */
+function colisageAllowNegativeStock()
+{
+	if ((int) DOL_VERSION >= 22) {
+		return getDolGlobalInt('STOCK_DISALLOW_NEGATIVE_TRANSFER') ? 0 : 1;
+	}
+	return getDolGlobalInt('STOCK_ALLOW_NEGATIVE_TRANSFER') ? 1 : 0;
+}
+
 if (!isModEnabled('colisage')) colisageLotsJson(false, null, 'Module Colisage non activé');
 if (!isModEnabled('productbatch')) colisageLotsJson(false, null, 'Module Lots/Séries non activé');
 if (!$user->hasRight('commande', 'read')) colisageLotsJson(false, null, 'Accès refusé');
@@ -122,7 +137,7 @@ if ($action === 'list') {
 		'product_ref'    => $line->ref,
 		'product_label'  => $line->product_label ? $line->product_label : $line->label,
 		'qty_ordered'    => (float) $line->qty,
-		'allow_negative' => getDolGlobalInt('STOCK_ALLOW_NEGATIVE_TRANSFER') ? 1 : 0,
+		'allow_negative' => colisageAllowNegativeStock(),
 		'can_edit'       => $user->hasRight('commande', 'creer') ? 1 : 0,
 		'lots'           => $lots,
 	));
@@ -154,7 +169,7 @@ if ($action === 'save') {
 	foreach (colisage_lots_get_available($db, $line->fk_product) as $a) {
 		$stockIndex[$a['fk_entrepot'].'|'.$a['batch']] = $a['qty'];
 	}
-	$allowNegative = getDolGlobalInt('STOCK_ALLOW_NEGATIVE_TRANSFER');
+	$allowNegative = colisageAllowNegativeStock();
 
 	$clean = array();
 	$errors = array();

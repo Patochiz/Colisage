@@ -2,6 +2,11 @@
 
 Toutes les modifications notables de ce projet seront documentées dans ce fichier.
 
+## [Non publié]
+
+### 🔧 Corrigé
+- Compatibilité Dolibarr 22+ : prise en compte de STOCK_DISALLOW_NEGATIVE_TRANSFER pour le choix des lots.
+
 ## [1.1] - 2026-11-05
 
 ### ✨ Ajouté
